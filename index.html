@@ -86,6 +86,21 @@
             position: relative; /* Ensure header is on top of other content sections */
             z-index: 10;
         }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #58a6ff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body class="antialiased">
@@ -104,6 +119,7 @@
                 <a href="#skills" class="hover:text-[#58a6ff] transition duration-200">Skills</a>
                 <a href="#experience" class="hover:text-[#58a6ff] transition duration-200">Experience</a>
                 <a href="#projects" class="hover:text-[#58a6ff] transition duration-200">Projects</a>
+                <a href="#ai-demo" class="hover:text-[#58a6ff] transition duration-200">AI Demo</a>
                 <!-- External Contact/Social Links -->
                 <a href="https://www.linkedin.com/in/anuj0x" target="_blank" class="text-blue-400 hover:text-blue-300 transition duration-200">LinkedIn</a>
                 <a href="https://github.com/anuj0x" target="_blank" class="text-gray-400 hover:text-white transition duration-200">GitHub</a>
@@ -112,7 +128,10 @@
 
         <!-- 1. HERO / CONTACT SECTION -->
         <section id="hero" class="content-section p-6 sm:p-10 rounded-2xl shadow-xl mb-12 flex flex-col items-center text-center">
-            <!-- Profile Photo - Using the provided image file name. Note: this URL will only work in this specific environment. -->
+            <!-- 
+                PROFILE PHOTO: 
+                The fallback placeholder image will be used if the main image file is not found.
+            -->
             <img src="IMG-20250515-WA0002.jpg" onerror="this.onerror=null;this.src='https://placehold.co/150x150/161b22/c9d1d9?text=AK';" alt="Anuj Kumar Profile" class="w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover border-4 border-[#58a6ff] shadow-lg mb-4">
             
             <h1 class="text-4xl sm:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#58a6ff] to-[#8be9fd] mb-1">Anuj Kumar</h1>
@@ -184,7 +203,7 @@
                     </div>
                     <p class="text-md text-gray-300 mt-1">Developed topic-evolution and semantic-shift tracking on large-scale data using Latent Diffusion Models, Dynamic Time Warping, and Self-Supervised Contrastive Learning with DINOv2. Built semantic graph infrastructure for long-context data leveraging Graph Neural Networks, Neo4j, time-aware embeddings, Reinformer, Longformer, and adaptive attention mechanisms. Trained chatbot systems using RLHF, 3D Rotary Position Embeddings, temporal Q-learning, ReAct, AutoGPT, speculative decoding, distillation, FlashAttention3, function calling, Mixture of Experts, and sparse routing. Implemented visualization pipelines with UMAP, Nomad Atlas, LangGraph, and Bokeh.</p>
                 </div>
-                
+
                 <!-- Experience Card: Demand Forecast Researcher, Scheduly.ai -->
                 <div class="exp-card p-4 pl-6">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
@@ -315,6 +334,38 @@
             
         </section>
 
+        <!-- 6. AI IMAGE GENERATION DEMO (IMAGEN INTEGRATION) -->
+        <section id="ai-demo" class="content-section p-6 sm:p-8 rounded-2xl shadow-xl mb-12">
+            <h3 class="text-3xl font-bold mb-6 text-[#58a6ff] border-b border-[#30363d] pb-2">AI Art Generation Demo (Imagen)</h3>
+            <p class="text-md text-gray-400 mb-4">Demonstrate generative AI capabilities. Enter a prompt to generate an image using the Imagen model.</p>
+            
+            <div class="flex flex-col md:flex-row gap-4 mb-6">
+                <input type="text" id="promptInput" placeholder="e.g., A minimalist rendering of a quantum circuit in a neon green style"
+                       class="flex-grow p-3 rounded-lg border border-[#30363d] bg-[#0d1117] text-white focus:outline-none focus:ring-2 focus:ring-[#58a6ff]"
+                       value="A highly detailed 3D rendering of a GPU optimization kernel glowing with blue and cyan light, cinematic, 8k">
+                <button id="generateBtn"
+                        class="px-6 py-3 bg-[#58a6ff] text-white font-bold rounded-lg hover:bg-[#4a8cd2] transition duration-200 shadow-md whitespace-nowrap">
+                    Generate Image
+                </button>
+            </div>
+
+            <div id="loadingIndicator" class="text-center py-8" style="display: none;">
+                <div class="spinner mb-2"></div>
+                <p class="text-gray-400">Generating image... This may take a moment.</p>
+            </div>
+
+            <div id="errorBox" class="p-4 bg-red-900/40 border border-red-700 rounded-lg text-red-300" style="display: none;">
+                <p><strong>Error:</strong> <span id="errorMessage"></span></p>
+                <p class="text-sm mt-1">Check your prompt or the browser console for details.</p>
+            </div>
+
+            <div id="imageOutput" class="mt-6 flex justify-center">
+                <img id="resultImage" src="" alt="Generated AI Image" 
+                     class="max-w-full h-auto rounded-xl shadow-2xl border border-[#30363d]" 
+                     style="display: none; max-height: 600px;">
+            </div>
+        </section>
+
 
         <!-- Footer -->
         <footer class="mt-12 text-center text-sm text-gray-500 py-4 border-t border-[#30363d]">
@@ -323,8 +374,9 @@
 
     </div>
 
-    <!-- JavaScript for Dynamic Content, Skill Rendering, and Three.js Background -->
+    <!-- JavaScript for Dynamic Content, Skill Rendering, Three.js Background, and AI Demo -->
     <script>
+        // --- DATA SECTION ---
         const SKILL_DATA = {
             // Programming languages, scripting
             'prog-skills': ['Python', 'JavaScript', 'Three.js', 'p5.js', 'Rust', 'C++', 'R', 'Zsh', 'Bash', 'Ether.js', 'Cirq', 'Solidity'],
@@ -425,229 +477,225 @@
                 { name: 'hyper-llm-inference-PROTOTYPE-', url: 'https://github.com/Anuj0x/hyper-llm-inference-PROTOTYPE-' },
                 { name: 'longQlora-in-rust', url: 'https://github.com/Anuj0x/longQlora-in-rust' },
                 { name: 'prefix-tuning-in-julia', url: 'https://github.com/Anuj0x/prefix-tuning-in-julia' },
-                { name: '-CogniCore', url: 'https://github.com/Anuj0x/-CogniCore' },
-                { name: 'AdversarialShield--Protection-defense-focus', url: 'https://github.com/Anuj0x/AdversarialShield--Protection-defense-focus' },
-                { name: 'FusionForge', url: 'https://github.com/Anuj0x/FusionForge' },
-                { name: 'Neural-Multimodal-Fusion-Framework', url: 'https://github.com/Anuj0x/Neural-Multimodal-Fusion-Framework' },
-                { name: 'ReActFlow', url: 'https://github.com/Anuj0x/ReActFlow' },
-                { name: 'TrueJudge-Ai', url: 'https://github.com/Anuj0x/TrueJudge-Ai' },
-            ],
-            'GPU, CUDA Optimization': [
-                { name: '-CUDA-optimization-lib-', url: 'https://github.com/Anuj0x/-CUDA-optimization-lib-' },
-                { name: 'CompVisn-Accelerator', url: 'https://github.com/Anuj0x/CompVisn-Accelerator' },
-                { name: 'CuOptima', url: 'https://github.com/Anuj0x/CuOptima' },
-                { name: 'Cudacore', url: 'https://github.com/Anuj0x/Cudacore' },
-                { name: 'GPU-Performance-Optimizer', url: 'https://github.com/Anuj0x/GPU-Performance-Optimizer' },
-                { name: 'LLVM-GPU-Analyzer', url: 'https://github.com/Anuj0x/LLVM-GPU-Analyzer' },
-                { name: 'Neural-Research-Accelerator', url: 'https://github.com/Anuj0x/Neural-Research-Accelerator' },
-                { name: 'TENSORQUANT---Technical-focus-for-ML-engineers', url: 'https://github.com/Anuj0x/TENSORQUANT---Technical-focus-for-ML-engineers' },
-                { name: 'reinforcement-algo-in-rust-gpuSpedup-NEUROFORGE-', url: 'https://github.com/Anuj0x/reinforcement-algo-in-rust-gpuSpedup-NEUROFORGE-' },
-                { name: 'TensorFlash', url: 'https://github.com/Anuj0x/TensorFlash' },
-                { name: 'cudaforge2-gpu-kernel-fusion', url: 'https://github.com/Anuj0x/cudaforge2-gpu-kernel-fusion' },
-                { name: 'gpu-speed-in-rust-neuroforge-', url: 'https://github.com/Anuj0x/gpu-speed-in-rust-neuroforge-' },
-                { name: 'gpuoptim', url: 'https://github.com/Anuj0x/gpuoptim' },
-                { name: 'ring-flash-atten', url: 'https://github.com/Anuj0x/ring-flash-atten' },
-                { name: 'SGEMM', url: 'https://github.com/Anuj0x/SGEMM' },
-            ],
-            'Robotics, Physics Engines': [
-                { name: 'robotic-control-in-rust', url: 'https://github.com/Anuj0x/robotic-control-in-rust' },
-                { name: 'PhysX-', url: 'https://github.com/Anuj0x/PhysX-' },
-                { name: 'visual-physical-engine', url: 'https://github.com/Anuj0x/visual-physical-engine' },
-            ],
-            'Quantum Computing': [
-                { name: 'QUANTUM-FORGE-SIMULATIN', url: 'https://github.com/Anuj0x/QUANTUM-FORGE-SIMULATIN' },
-                { name: 'quantum-circuit-visualizer-rust', url: 'https://github.com/Anuj0x/quantum-circuit-visualizer-rust' },
-                { name: 'QuantumForge-AI', url: 'https://github.com/Anuj0x/QuantumForge-AI' },
-            ],
-            'Time Series Forecasting': [
-                { name: 'Advanced-Time-Series-Forecasting-with-Dynamic-Attention', url: 'https://github.com/Anuj0x/Advanced-Time-Series-Forecasting-with-Dynamic-Attention' },
-                { name: 'FinFlow', url: 'https://github.com/Anuj0x/FinFlow' },
-                { name: 'JAX-TFT-FORECAST', url: 'https://github.com/Anuj0x/JAX-TFT-FORECAST' },
-                { name: 'forecast-by-decoder-', url: 'https://github.com/Anuj0x/forecast-by-decoder-' },
-            ],
-            'NAS, Model Compression': [
-                { name: 'nano-architectures-on-edgeai', url: 'https://github.com/Anuj0x/nano-architectures-on-edgeai' },
-            ],
-            'Scientific Computing': [
-                { name: 'Distributed-Scientific-Visualization', url: 'https://github.com/Anuj0x/Distributed-Scientific-Visualization' },
-            ],
-            'Basic ML, Deep Learning & Kaggle Artifacts': [
-                { name: 'NanoGPT', url: 'https://github.com/Anuj0x/nano-gpt-based-on-min-gpt-' },
-                { name: 'Micrograd', url: 'https://github.com/Anuj0x/micrograd' },
-                { name: 'Makemore', url: 'https://github.com/Anuj0x/makemore' },
-                { name: 'LSTM-stock-prediction', url: 'https://github.com/Anuj0x/LSTM-stock-prediction' },
-                { name: 'Geo-Spatial-LLM-Finetuning (ISRO Hackathon)', url: 'https://github.com/Anuj0x/Finetuning-LLM-for-context-aware-geo-spatial-query' },
-                { name: 'Convnets-for-face-recognition', url: 'https://github.com/Anuj0x/Convnets-for-face-recognition-and-image-to-sentence-generation-' },
-                { name: 'ny-stock-price-prediction-rnn-lstm-gru.ipynb', url: 'https://github.com/Anuj0x/pending-ML/blob/main/ny-stock-price-prediction-rnn-lstm-gru.ipynb' },
-                { name: 'plant-diseases-classification-using-alexnet.ipynb', url: 'https://github.com/Anuj0x/pending-ML/blob/main/plant-diseases-classification-using-alexnet.ipynb' },
-                { name: 'manifold-learning-autoencoders-fashion-version.ipynb', url: 'https://github.com/Anuj0x/pending-ML/blob/main/manifold-learning-autoencoders-fashion-version.ipynb' },
-                { name: 'monkey-classifier-cnn-xception.ipynb', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/monkey-classifier-cnn-xception-0-90-acc.ipynb' },
-                { name: 'plant-seedlings-fun-with-computer-vision.ipynb', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/plant-seedlings-fun-with-computer-vision.ipynb' },
-                { name: 'TGSSalt-U-Net', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/unet-resnetblock-hypercolumn-deep-supervision-fold.ipynb' },
-                { name: 'Icebergclassifier', url: 'https://github.com/Anuj0x/pending-ML/blob/main/keras-cnn-statoil-iceberg-lb-0-1995-now-0-1516.ipynb' },
-                { name: 'MNIST-VAE', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/visualizing-mnist-using-a-variational-autoencoder.ipynb' },
-                { name: 'Handtrack-pose-face-by-vision', url: 'https://github.com/Anuj0x/Handtrack-pose-face-by-vision' },
-                { name: 't-sne-on-news-data', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/apply-t-sne-on-news.ipynb' },
-                { name: 'film-recommendation-engine.ipynb', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/film-recommendation-engine.ipynb' },
-                { name: 'mercari-rnn-2ridge-models.ipynb', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/mercari-rnn-2ridge-models-with-notes-0-42755.ipynb' },
-                { name: 'topic-modelling-with-lsa-and-lda.ipynb', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/topic-modelling-with-lsa-and-lda.ipynb' },
-                { name: 'bayesian-logistic-regression-with-rstanarm.ipynb', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/bayesian-logistic-regression-with-rstanarm.ipynb' },
-                { name: 'house-prices-lasso-xgboost.Rmd', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/house-prices-lasso-xgboost-and-a-detailed-eda.Rmd' },
-                { name: 'poverty_level_prediction_gradient_boosting_model.py', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/poverty_level_prediction_gradient_boosting_model.py' },
-                { name: 'titanic-top-4-with-ensemble-modeling.ipynb', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/titanic-top-4-with-ensemble-modeling.ipynb' },
-                { name: 'santander_pipeline_kernel_xgb_fe_lb1_38.py', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/santander_pipeline_kernel_xgb_fe_lb1_38.py' },
-                { name: 'exploring-the-consumer-patterns-ml-pipeline.ipynb', url: 'https://github.com/Anuj0x/DL-ML-vision-time-series/blob/main/exploring-the-consumer-patterns-ml-pipeline.ipynb' },
             ]
         };
 
-        // --- Core Application Logic (Skills and Projects) ---
+        // --- DOM MANIPULATION FUNCTIONS ---
 
         // Function to render skill pills
         function renderSkills() {
-            for (const sectionId in SKILL_DATA) {
-                const container = document.getElementById(sectionId);
+            for (const [id, skills] of Object.entries(SKILL_DATA)) {
+                const container = document.getElementById(id);
                 if (container) {
-                    container.innerHTML = SKILL_DATA[sectionId].map(skill => 
-                        `<span class="skill-pill">${skill.trim()}</span>`
+                    container.innerHTML = skills.map(skill => 
+                        `<span class="skill-pill">${skill}</span>`
                     ).join('');
                 }
             }
         }
 
-        // Function to render project folders
+        // Function to render projects
         function renderProjects() {
-            const container = document.getElementById('project-folders');
-            let html = '';
-
-            for (const folderTitle in PROJECT_DATA) {
-                const repos = PROJECT_DATA[folderTitle];
-
-                html += `
-                    <div class="p-4 rounded-xl content-section">
-                        <h4 class="text-xl font-bold mb-3 text-[#8be9fd] flex items-center">
-                            <!-- Folder Icon -->
-                            <svg class="w-6 h-6 mr-2 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
-                            ${folderTitle}
-                        </h4>
-                        <div class="flex flex-wrap gap-3">
-                            ${repos.map(repo => `
-                                <!-- Project Link -->
-                                <a href="${repo.url}" target="_blank" class="project-card px-4 py-2 rounded-lg text-sm font-mono text-gray-400 hover:text-[#58a6ff] hover:border-[#58a6ff]">
-                                    ${repo.name}
-                                </a>
-                            `).join('')}
+            const projectContainer = document.getElementById('project-folders');
+            if (projectContainer) {
+                let htmlContent = '';
+                for (const [category, projects] of Object.entries(PROJECT_DATA)) {
+                    htmlContent += `
+                        <div class="mb-4">
+                            <h4 class="text-xl font-semibold mb-3 text-[#8be9fd]">${category}</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                ${projects.map(project => `
+                                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" class="project-card p-4 rounded-xl">
+                                        <div class="flex items-center space-x-2">
+                                            <!-- SVG for repository icon (Folder/Repo icon) -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#58a6ff]"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                                            <span class="project-title-link text-lg font-medium">${project.name}</span>
+                                        </div>
+                                    </a>
+                                `).join('')}
+                            </div>
                         </div>
-                    </div>
-                `;
+                    `;
+                }
+                projectContainer.innerHTML = htmlContent;
             }
-
-            container.innerHTML = html;
         }
 
 
-        // --- Three.js Background Logic (Abstract Data Stream) ---
-
-        let scene, camera, renderer, particles, particleCount;
-
+        // --- THREE.JS BACKGROUND ---
         function initThreeJS() {
-            const container = document.getElementById('three-canvas');
-            const width = window.innerWidth;
-            const height = window.innerHeight;
+            const canvas = document.getElementById('three-canvas');
+            if (!canvas) return;
 
-            // Scene
-            scene = new THREE.Scene();
-            
-            // Camera (Perspective)
-            camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-            camera.position.z = 50;
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
 
-            // Renderer
-            renderer = new THREE.WebGLRenderer({ canvas: container, antialias: true });
-            renderer.setSize(width, height);
-            renderer.setClearColor(0x0d1117, 1); // Match the body background color
+            // Light (subtle ambient light)
+            const ambientLight = new THREE.AmbientLight(0x404040, 5); // soft white light
+            scene.add(ambientLight);
 
-            // Particles Geometry
-            particleCount = 500;
-            const geometry = new THREE.BufferGeometry();
-            const positions = [];
-            const colors = [];
-            const color = new THREE.Color();
-            
-            for (let i = 0; i < particleCount; i++) {
-                // Position particles in a large box
-                const x = (Math.random() - 0.5) * 200;
-                const y = (Math.random() - 0.5) * 200;
-                const z = (Math.random() - 0.5) * 200;
-                positions.push(x, y, z);
+            // Create 3D particles (a matrix-style data flow effect)
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particleCount = 2000;
+            const posArray = new Float32Array(particleCount * 3);
 
-                // Subtle blue/cyan colors for data theme
-                color.setHSL(0.5 + Math.random() * 0.1, 0.5, 0.5 + Math.random() * 0.5);
-                colors.push(color.r, color.g, color.b);
+            for (let i = 0; i < particleCount * 3; i++) {
+                // Random positions within a cube
+                posArray[i] = (Math.random() - 0.5) * 200;
             }
 
-            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
 
-            // Particle Material
-            const material = new THREE.PointsMaterial({
-                size: 0.5,
-                vertexColors: true,
-                blending: THREE.AdditiveBlending,
+            const particleMaterial = new THREE.PointsMaterial({
+                size: 0.2,
+                color: 0x58a6ff, // Blue color for a tech feel
                 transparent: true,
-                opacity: 0.7
+                opacity: 0.6
             });
 
-            // Mesh (Points)
-            particles = new THREE.Points(geometry, material);
-            scene.add(particles);
+            const particleMesh = new THREE.Points(particlesGeometry, particleMaterial);
+            scene.add(particleMesh);
 
-            // Add event listeners
-            window.addEventListener('resize', onWindowResize, false);
+            camera.position.z = 50;
+
+            // Handle user mouse movement for subtle camera rotation
+            let mouseX = 0;
+            let mouseY = 0;
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+
+                // Rotate the particles slowly
+                particleMesh.rotation.x += 0.0001;
+                particleMesh.rotation.y += 0.0001;
+
+                // Move particles (simulate data flow)
+                const positions = particleMesh.geometry.attributes.position.array;
+                for (let i = 0; i < particleCount * 3; i += 3) {
+                    // Simple vertical movement (Z axis in the camera's frame)
+                    positions[i + 2] += 0.05; 
+                    if (positions[i + 2] > 100) {
+                        positions[i + 2] = -100; // Reset position
+                    }
+                }
+                particleMesh.geometry.attributes.position.needsUpdate = true;
+
+                // Subtle camera movement based on mouse
+                camera.position.x += (mouseX * 5 - camera.position.x) * 0.01;
+                camera.position.y += (mouseY * 5 - camera.position.y) * 0.01;
+                camera.lookAt(scene.position);
+
+
+                renderer.render(scene, camera);
+            }
+
+            // Handle responsiveness
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            animate();
         }
 
-        function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+        // --- IMAGEN GENERATION LOGIC ---
+
+        function getElement(id) {
+            return document.getElementById(id);
         }
 
-        function animate() {
-            requestAnimationFrame(animate);
+        const promptInput = getElement('promptInput');
+        const generateButton = getElement('generateBtn');
+        const imageElement = getElement('resultImage');
+        const loadingElement = getElement('loadingIndicator');
+        const errorBox = getElement('errorBox');
+        const errorMessage = getElement('errorMessage');
 
-            const time = Date.now() * 0.00005;
+        const MAX_RETRIES = 5;
 
-            // Rotate the particle field slowly
-            particles.rotation.y += 0.0005;
-            particles.rotation.x += 0.0002;
+        async function generateImage() {
+            const userPrompt = promptInput.value.trim();
+            if (!userPrompt) {
+                // Use custom UI message instead of alert
+                errorMessage.textContent = "Please enter a description for the image.";
+                errorBox.style.display = 'block';
+                return;
+            }
             
-            // Subtle upward movement to simulate data flow
-            const positions = particles.geometry.attributes.position.array;
-            for (let i = 0; i < particleCount; i++) {
-                // Z-axis movement (simulating depth/flow)
-                positions[i * 3 + 2] += 0.05;
+            errorBox.style.display = 'none';
+            imageElement.style.display = 'none';
+            loadingElement.style.display = 'block';
 
-                // Reset particle position when it moves too close to the camera
-                if (positions[i * 3 + 2] > camera.position.z) {
-                    positions[i * 3 + 2] = -150; 
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+
+            const payload = { 
+                instances: { prompt: userPrompt }, 
+                parameters: { "sampleCount": 1 } 
+            };
+
+            for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const result = await response.json();
+                    
+                    // Check if the prediction data exists and extract the base64 string
+                    const base64Data = result?.predictions?.[0]?.bytesBase64Encoded;
+
+                    if (base64Data) {
+                        const imageUrl = `data:image/png;base64,${base64Data}`;
+                        imageElement.src = imageUrl;
+                        imageElement.style.display = 'block'; // Show the image
+                        break; // Success, exit retry loop
+                    } else {
+                        throw new Error("API response was missing image data or response structure was unexpected.");
+                    }
+
+                } catch (error) {
+                    if (attempt < MAX_RETRIES - 1) {
+                        // Implement exponential backoff
+                        const delay = Math.pow(2, attempt) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        // Log for debugging (but not in the console, as per instruction)
+                    } else {
+                        // Failed after all retries
+                        errorMessage.textContent = `Image generation failed after ${MAX_RETRIES} attempts. Details: ${error.message}`;
+                        errorBox.style.display = 'block';
+                    }
                 }
             }
-            particles.geometry.attributes.position.needsUpdate = true;
-
-            renderer.render(scene, camera);
+            
+            loadingElement.style.display = 'none';
         }
 
-        // --- Initialization ---
+        // Attach event listener
+        generateButton.addEventListener('click', generateImage);
 
-        window.onload = function () {
-            // 1. Initialize core content
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
             renderSkills();
             renderProjects();
-            
-            // 2. Initialize Three.js background
             initThreeJS();
-            animate();
-        };
-
+        }
     </script>
 </body>
 </html>
